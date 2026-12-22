@@ -1,7 +1,7 @@
 name: radar
 on:
   schedule:
-    - cron: "17 */2 * * *"      # every 2 hours: fits a private repository's free minutes
+    - cron: "*/5 * * * *"      # TEMPORARY timer test
   workflow_dispatch:
   push:
     branches: [main]
