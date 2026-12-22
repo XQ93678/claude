@@ -81,7 +81,7 @@ SCOUT = {
 
 CLIPWATCH = {
     "CHANNELS": ABROAD, "ABROAD": ABROAD, "BUSY": ("After Foot", "L'ÉQUIPE", "Sky Sports News"), "SOCIAL": SOCIAL, "NAMES_MOROCCO": RE_SUBJ, "READ_TEXT": False, "KINDS": ("UULF", "UUSH"),
-    "CLIP": WORDS, "DULL": DULL, "NOT_FROM": "Morocco", "NOT_TALK": re.compile(r"(?<!\w)(?:ديال|ديالنا|غادي|كيفاش|بزاف|دابا|واش|مزيان)(?!\w)|^Anas Tube$|بنالتي سبورت"),
+    "CLIP": WORDS, "DULL": DULL, "NOT_FROM": "Morocco", "NOT_TALK": re.compile(r"(?<!\w)(?:ديال|ديالنا|غادي|كيفاش|بزاف|دابا|واش|مزيان)(?!\w)|Anas Tube|بنالتي سبورت"),
     "VIRAL": ["محلل مصري المغرب", "الإعلام المصري المنتخب المغربي", "محلل جزائري المنتخب المغربي", "الإعلام الجزائري أسود الأطلس", "محلل تونسي المغرب", "محلل سعودي المنتخب المغربي", "الإعلام القطري المغرب", "عراقي المغرب المنتخب",
               "ليبي المغرب كرة", "ملاعب المغرب انبهار", "أجنبي ملاعب المغرب", "بونو الإعلام السعودي", "حكيمي الإعلام العربي", "Morocco stadium reaction", "Morocco football reaction", "Maroc football débat", "Marruecos estadio mundial", "Marruecos selección análisis"],
 }
