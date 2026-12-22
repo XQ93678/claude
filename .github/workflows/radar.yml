@@ -1,0 +1,32 @@
+name: radar
+on:
+  schedule:
+    - cron: "17 */2 * * *"      # every 2 hours: fits a private repository's free minutes
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: radar
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yt-dlp curl_cffi
+      - name: Restore what was collected before
+        run: |
+          if git fetch --depth 1 origin state; then
+            mkdir -p skill && git archive FETCH_HEAD data | tar -x -C skill
+          fi
+      - run: python cloud/run.py
+      - name: Keep it in the state branch (one commit, so the repository stays small)
+        if: always()
+        run: |
+          d=$(mktemp -d); cp -r skill/data "$d/data"; cp -r site "$d/site"
+          cd "$d" && git init -q -b state && git add -A
+          git -c user.name=radar -c user.email=radar@users.noreply.github.com commit -qm state
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" state

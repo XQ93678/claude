@@ -1,0 +1,6 @@
+__pycache__/
+skill/data/
+site/
+radar/meta*.json
+.env*
+*key*.json
