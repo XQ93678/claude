@@ -1,7 +1,7 @@
 name: radar
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"      # every 15 minutes; GitHub often starts these late
+    - cron: "17 */2 * * *"      # every 2 hours: fits a private repository's free minutes
   workflow_dispatch:
   push:
     branches: [main]
