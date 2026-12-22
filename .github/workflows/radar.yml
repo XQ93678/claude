@@ -1,7 +1,7 @@
 name: radar
 on:
   schedule:
-    - cron: "*/5 * * * *"      # TEMPORARY timer test
+    - cron: "7,22,37,52 * * * *"      # every 15 minutes; GitHub often starts these late
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,6 +29,7 @@ jobs:
         if: always()
         run: |
           d=$(mktemp -d); cp -r skill/data "$d/data"; cp -r site "$d/site"
+          rm -rf "$d/data/globalspo/heard" "$d/data/globalspo/ears.json"      # other channels' transcripts: never publish them
           cd "$d" && git init -q -b state && git add -A
           git -c user.name=radar -c user.email=radar@users.noreply.github.com commit -qm state
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" state
