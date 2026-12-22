@@ -5,8 +5,7 @@ R = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R / "radar"))
 import app
 
-SHIM = """async function api(p,b){const q=p.split("channel=")[1]||(b&&b.channel);if(p.startsWith("/api/clips"))throw Error("البحث خدام غير فالحاسوب");
-const r=await fetch("state-"+(q||"anastube")+".json?t="+Date.now());if(!r.ok)throw Error(r.status);return r.json()}"""
+SHIM = (Path(__file__).resolve().parent / "shim.js").read_text(encoding="utf-8")
 
 bad, log = 0, [time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()) + " started by " + os.environ.get("GITHUB_EVENT_NAME", "laptop")]
 for ch in sys.argv[1:] or app.CHANNELS:
@@ -28,6 +27,6 @@ lines = (R / "radar" / "index.html").read_text(encoding="utf-8").split("\n")
 at = [n for n, l in enumerate(lines) if l.startswith("async function api(")]
 assert len(at) == 1, "index.html changed: update SHIM"
 lines[at[0]] = SHIM
-(site / "index.html").write_text("\n".join(lines), encoding="utf-8")
+(site / "index.html").write_text("\n".join(lines).replace("🔄 جيب الأخبار", "🔄 شوف الجديد"), encoding="utf-8")
 (site / "log.txt").write_text("\n".join(log), encoding="utf-8")
 sys.exit(1 if bad else 0)
