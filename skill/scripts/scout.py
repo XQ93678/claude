@@ -4,7 +4,7 @@ Usage: python -I scout.py [--channel anastube|globalspo] [--hours 24] [--top 25]
 Public RSS feeds only: no API key, no login. Takes about 10-20 s.
 Scores are a FIRST SORT from headlines. Read the article before trusting a story.
 """
-import argparse, email.utils, html, importlib, json, math, re, sys, threading, time, urllib.parse, urllib.request
+import argparse, email.utils, html, importlib, json, math, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -140,9 +140,14 @@ GOOGLE = threading.Semaphore(3)      # go easy on Google News: 3 requests at a t
 
 def get(url):
     if "news.google.com" in url:
-        with GOOGLE:
-            time.sleep(.3)
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "replace")
+        with GOOGLE:                  # one at a time; it refuses bursts, mostly from shared servers
+            for wait in (1, 8):
+                time.sleep(wait)
+                try:
+                    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "replace")
+                except urllib.error.HTTPError as e:
+                    if e.code != 429 or wait > 1:
+                        raise
     err = None
     for _ in range(2):
         try:
@@ -182,13 +187,25 @@ def telegram(page, name, side):
     return out
 
 
+def telegram_recent(url, name, side, hours=6):
+    """A public page holds ~20 posts, about 3 hours of a busy channel: page back so that nothing falls between two runs."""
+    out, before = [], ""
+    for _ in range(10):
+        got = telegram(get(url + before), name, side)
+        out += got
+        if not got or min(p["date"] for p in got) < datetime.now(timezone.utc) - timedelta(hours=hours):
+            break
+        before = "?before=" + str(min(int(p["link"].rsplit("/", 1)[1]) for p in got))
+    return out
+
+
 def feed(name):
     url, side = FEEDS[name] if name in FEEDS else (BEATS[name[3:]], "INT")
     if url.startswith(YT):
         return [{"title": v["title"], "link": "https://youtu.be/" + v["id"], "date": parse_date(v["published"]), "src": name, "side": side, "clip": True}
                 for v in yt_feed(url[len(YT):])]
     if url.startswith("https://t.me/s/"):
-        return telegram(get(url), "TG " + url.rsplit("/", 1)[1], side)
+        return telegram_recent(url, "TG " + url.rsplit("/", 1)[1], side)
     out = []
     for b in re.findall(r"<item>(.*?)</item>", get(url), re.S):
         t, src = tag(b, "title"), name
