@@ -1,12 +1,15 @@
 """Email alerts for the Morocco Foot page without any mail password: comment on one issue of this repository, and GitHub mails the owner.
 At most one alert every 3 hours, only about things not sent before."""
-import json, os, sys, urllib.request
+import json, os, re, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
 CH, TITLE, EVERY = "moroccofoot", "🔔 Morocco Foot alerts", timedelta(hours=3)
 PAGE = "https://radar-mx7q2.pages.dev/?channel=" + CH
+sys.path.insert(0, str(R / "skill" / "scripts"))
+from profiles.moroccofoot import FOOT
+SOCCER = re.compile(FOOT + r"|حكيمي|بونو|دياز|النصيري|زياش|أمرابط|أوناحي|صيباري|بوعدي|الركراكي|وهبي|الوداد|الرجاء|hakimi|bounou|brahim|saibari|ounahi|wydad|raja|#football", re.I)     # email soccer only
 now = datetime.now(timezone.utc)
 seen_file = R / "skill" / "data" / CH / "alerted.json"
 
@@ -24,10 +27,10 @@ def clean(t):
 
 
 def message(state, seen):
-    clips = [c for c in state.get("tv", []) if c["id"] not in seen and not c.get("his") and c["age_h"] <= 12]
+    clips = [c for c in state.get("tv", []) if c["id"] not in seen and not c.get("his") and c["age_h"] <= 12 and SOCCER.search(c["title"])]
     followed = [c for c in clips if c["country"] not in ("MA", "PEER", "WEB") and c["score"] >= 55]
     small = [c for c in clips if c["country"] == "WEB" and c["score"] >= 85]
-    news = [s for s in state.get("stories", []) if s["title"] not in seen and s["score"] >= 60 and s.get("first_h", s["age_h"]) <= 12]
+    news = [s for s in state.get("stories", []) if s["title"] not in seen and s["score"] >= 60 and s.get("first_h", s["age_h"]) <= 12 and SOCCER.search(s["title"])]
     best = lambda L, n: sorted(L, key=lambda x: -x["score"])[:n]
     followed, small, news = best(followed, 10), best(small, 5), best(news, 5)
     if not followed and not small and not news:
