@@ -243,13 +243,41 @@ def viral_search(get, q, kind):
         when = (v.get("publishedTimeText") or {}).get("simpleText", "")
         if when:
             out.append({"id": v["videoId"], "title": "".join(x["text"] for x in v["title"]["runs"]), "channel": own[0].get("text", "?"), "views": _views((v.get("viewCountText") or {}).get("simpleText", "")),
-                        "hours": _hours(when), "short": "/shorts/" in json.dumps(v)})
+                        "hours": _hours(when), "short": "/shorts/" in json.dumps(v),
+                        **({"cid": own[0].get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId", "")} if NOT_FROM else {})})
     for v in _walk(d, "shortsLockupViewModel"):
         i, a = re.search(r'"videoId": "([\w-]{11})"', json.dumps(v)), v.get("accessibilityText", "")
         m = re.match(r"(.*), ([^,]*مشاهد[^,]*), ([^,]*?)(?: - .*)?$", a, re.S)
         if i and m:
             out.append({"id": i[1], "title": m[1], "channel": "شورت", "views": _views(m[2]), "hours": _hours(m[3]), "short": True})
     return out
+
+
+NOT_TALK = re.compile(r"$^")   # and by its title or channel name: the dialect of that country (Shorts give no channel)
+NOT_FROM = ""          # a profile can drop found videos whose channel says it is from this country
+HOME_NAMES = re.compile(r"مغرب|مغاربة|maroc|morocco|maghrib|maghreb", re.I)      # unknown country but a name like this: theirs, not foreign
+
+
+def _foreign(get, clips, path):
+    """Drop found videos of NOT_FROM channels. Each channel's country is read once from its about page and kept."""
+    try:
+        known = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        known = {}
+
+    def country(cid):
+        try:
+            m = re.search(r'"country":"([^"]+)"', get(f"https://www.youtube.com/channel/{cid}/about?hl=en"))
+            return m[1] if m else ""
+        except Exception:
+            return None
+
+    ask = list({v["cid"] for v in clips.values() if v.get("cid") and v["cid"] not in known})[:150]
+    with ThreadPoolExecutor(6) as ex:
+        known.update({c: r for c, r in zip(ask, ex.map(country, ask)) if r is not None})
+    path.write_text(json.dumps(known), encoding="utf-8")
+    return {k: v for k, v in clips.items() if known.get(v.get("cid")) != NOT_FROM and not (not known.get(v.get("cid")) and HOME_NAMES.search(v.get("channel", "")))
+            and not NOT_TALK.search(v.get("channel", "")) and not NOT_TALK.search(v["title"])}
 
 
 def viral(get, path, every=1500):
@@ -274,4 +302,6 @@ def viral(get, path, every=1500):
         old["asked"] = now.isoformat()
         old["clips"] = {k: v for k, v in old["clips"].items() if now - datetime.fromisoformat(v["published"]) < timedelta(days=2)}
         path.write_text(json.dumps(old, ensure_ascii=False), encoding="utf-8")
+    if NOT_FROM:
+        return _foreign(get, old["clips"], path.with_name("countries.json")), bad
     return old["clips"], bad

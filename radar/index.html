@@ -108,5 +108,5 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
     try{await navigator.clipboard.writeText(t);b.textContent="✅ تنسخ"}catch{b.textContent="⚠️ ما تنسخش"}setTimeout(()=>b.textContent="📋 نسخ الطلب لـ Claude",1800)}
 });
 setInterval(async()=>{if(busy)return;try{const j=await api("/api/state?channel="+CH);if(j.updated>(S.updated||0)&&!document.querySelector(".panel:not([hidden]),#list details[open]")){S=j;render()}}catch{}},60000);
-api("/api/state?channel="+CH).then(j=>{S=j;$("#hours").value=j.hours||(j.ears?48:24);if(j.ears)T="people";render()}).catch(e=>$("#status").textContent="⚠️ "+fail(e));
+api("/api/state?channel="+CH).then(j=>{S=j;$("#hours").value=j.hours||(j.ears||CH=="moroccofoot"?48:24);if(j.ears)T="people";else if(CH=="moroccofoot")T="tv";render()}).catch(e=>$("#status").textContent="⚠️ "+fail(e));
 </script></body></html>
