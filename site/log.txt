@@ -1,0 +1,5 @@
+2026-12-26 16:45 UTC started by workflow_dispatch
+anastube: 150 stories, 264 clips {'YouTube': 245, 'TikTok': 5, 'Instagram': 14}, 77s, failed: Barlamane (HTTP Error 403: Forbidden); Medias24 (HTTP Error 403: Forbidden); GN Sahara (HTTP Error 429: Too Many Requests); GN F-35 (HTTP Error 429: Too Many Requests); TG rtarabictelegram (empty); TG sputnik_arabic (empty); clips: DZ News tiktok
+globalspo: 150 stories, 300 clips {'YouTube': 297, 'Instagram': 3}, 73s, failed: Medias24 (HTTP Error 403: Forbidden); Barlamane (HTTP Error 403: Forbidden)
+moroccofoot: 150 stories, 130 clips {'YouTube': 129, 'Instagram': 1}, 23s, failed: YouTube: Morocco football (no results); viral: 1 searches
+sssports: 150 stories, 266 clips {'YouTube': 248, 'TikTok': 18}, 33s, failed: Barlamane (HTTP Error 403: Forbidden); clips: watanserb tiktok
